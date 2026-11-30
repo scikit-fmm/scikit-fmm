@@ -960,6 +960,22 @@ def testing():
     >>> d = distance(a)
     >>> assert not (d==0).any()
 
+    Second-order updates must reset the second-order stencil point when the
+    upwind direction switches to the opposite neighbor, preserving reflection
+    symmetry for both distance and travel time.
+
+    >>> phi = np.array([[0., 1., 1., 1., 1.],
+    ...                 [0., 1., 1., 1., 0.8],
+    ...                 [0., 1., 1., 1., -0.2]])
+    >>> speed = np.ones_like(phi)
+    >>> for sign in (1.0, -1.0):
+    ...     d = distance(sign * phi, order=2)
+    ...     d_flip = distance(sign * phi[:, ::-1], order=2)[:, ::-1]
+    ...     np.testing.assert_allclose(d, d_flip)
+    ...     t = travel_time(sign * phi, speed, order=2)
+    ...     t_flip = travel_time(sign * phi[:, ::-1], speed, order=2)[:, ::-1]
+    ...     np.testing.assert_allclose(t, t_flip)
+
     """
 
 def test(verbose=None):
