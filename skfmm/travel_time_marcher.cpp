@@ -52,6 +52,7 @@ double travelTimeMarcher::updatePointOrderTwo(int i, std::set<int>avoid_dim)
         if (fabs(distance_[naddr])<fabs(value1))
         {
           value1 = distance_[naddr];
+          value2 = maxDouble;
           int naddr2 = _getN(i,dim,j*2,Mask);
           if (naddr2!=-1 &&
               flag_[naddr2]==Frozen &&
