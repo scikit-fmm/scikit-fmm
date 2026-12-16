@@ -76,6 +76,7 @@ protected:
     int coord[MaximumDimension];
     _setIndex(current, coord);
     int newc = coord[dim]+dir;
+    int newa;
 
     if (periodic_ & 1<<dim) {
       if (newc==-1)                  newc = shape_[dim]-1;
@@ -83,11 +84,11 @@ protected:
       else if (newc==shape_[dim])    newc = 0;
       else if (newc==shape_[dim]+1)  newc = 1;
       coord[dim] = newc;
-      return _getIndex(coord);
+      newa = _getIndex(coord);
+    } else {
+      if (newc >= shape_[dim] || newc < 0) return -1;
+      newa = current + dir*shift_[dim];
     }
-
-    if (newc >= shape_[dim] || newc < 0) return -1;
-    int newa = current + dir*shift_[dim];
     if (flag_[newa]==flag)  return -1;
     return newa;
   }

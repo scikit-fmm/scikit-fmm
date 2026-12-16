@@ -878,6 +878,18 @@ def testing():
     >>> np.allclose(extension_velocities(phi,speed,periodic=True)[1],(2.5,2.5,1.5,1.5,1.5,2.5))
     True
 
+    The data under a mask is ignored with periodic boundaries too.
+
+    >>> phi = np.ma.MaskedArray([-1, -1, 1, 1, 1, -1, 1, 1], mask=[0, 0, 0, 0, 0, 1, 0, 0])
+    >>> speed = [1, 1, 2, 2, 2, 2, 2, 2]
+    >>> phi2 = phi.copy(); phi2.data[5] = 1
+    >>> np.ma.allclose(distance(phi, periodic=True), distance(phi2, periodic=True))
+    True
+    >>> np.ma.allclose(travel_time(phi, speed, periodic=True), travel_time(phi2, speed, periodic=True))
+    True
+    >>> all(np.ma.allclose(a, b) for a, b in zip(extension_velocities(phi, speed, periodic=True), extension_velocities(phi2, speed, periodic=True)))
+    True
+
 
     This is issue #18,
 
