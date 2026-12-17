@@ -25,3 +25,4 @@ DorSSS
 Jan Janssen
 Sylvester S
 joeybutton
+Claude Code
