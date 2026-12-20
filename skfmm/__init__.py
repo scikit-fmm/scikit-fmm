@@ -972,6 +972,27 @@ def testing():
     >>> d = distance(a)
     >>> assert not (d==0).any()
 
+    Scaling phi by a positive factor does not change the zero contour.
+    A positive value below machine epsilon is still on the positive side.
+
+    >>> for order in (1, 2):
+    ...     d = distance([-1e-16, 0., 1e-16], order=order)
+    ...     np.testing.assert_allclose(d, [-1., 0., 1.])
+
+    Opposite signs must also be detected when the product of the two
+    values underflows to zero.
+
+    >>> phi = np.array([-1., -1., 1., 1.]) * 1e-200
+    >>> speed = np.ones_like(phi)
+    >>> expected = np.array([-1.5, -0.5, 0.5, 1.5])
+    >>> for order in (1, 2):
+    ...     np.testing.assert_allclose(distance(phi, order=order), expected)
+    ...     t = travel_time(phi, speed, order=order)
+    ...     np.testing.assert_allclose(t, np.abs(expected))
+    ...     d, f = extension_velocities(phi, speed, order=order)
+    ...     np.testing.assert_allclose(d, expected)
+    ...     np.testing.assert_allclose(f, speed)
+
     Second-order updates must reset the second-order stencil point when the
     upwind direction switches to the opposite neighbor, preserving reflection
     symmetry for both distance and travel time.

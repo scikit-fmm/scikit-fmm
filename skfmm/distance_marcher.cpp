@@ -103,8 +103,8 @@ double distanceMarcher::solveQuadratic(int i, const double &a,
   double det = pow(b,2)-4*a*c;
   if (det >= 0)
   {
-    if (phi_[i] > doubleEpsilon) { return (-b + sqrt(det)) / 2.0 / a; }
-    else                         { return (-b - sqrt(det)) / 2.0 / a; }
+    if (phi_[i] > 0.0) { return (-b + sqrt(det)) / 2.0 / a; }
+    else               { return (-b - sqrt(det)) / 2.0 / a; }
   }
   else
   {
@@ -140,7 +140,7 @@ void distanceMarcher::initializeFrozen()
       for (int j=-1; j<2; j+=2) // each direction
       {
         int naddr = _getN(i,dim,j,Mask);
-        if (naddr!=-1 && phi_[i] * phi_[naddr]<0)
+        if (naddr!=-1 && oppositeSigns(phi_[i], phi_[naddr]))
         {
           // this cell and neighbor span the zero level set.
           borders=true;
