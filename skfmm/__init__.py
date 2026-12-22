@@ -1009,6 +1009,35 @@ def testing():
     ...     t_flip = travel_time(sign * phi[:, ::-1], speed, order=2)[:, ::-1]
     ...     np.testing.assert_allclose(t, t_flip)
 
+    When the nearest neighbor is exactly on the front (phi=0), the
+    second-order stencil must only reach past it to a point on the other
+    side of the front. In these cases it is on the same side, or is also
+    zero, so the first-order update is used there and the result is exact.
+
+    >>> for phi, expected in (([-.5, .5, 0., 1., 2.], [-.5, .5, 0., 1., 2.]),
+    ...                       ([0., 0., 1., 2.], [0., 0., 1., 2.])):
+    ...     phi, speed = np.array(phi), np.ones(len(phi))
+    ...     for sign in (1, -1):
+    ...         d = distance(sign * phi, order=2)
+    ...         np.testing.assert_allclose(d, sign * np.array(expected))
+    ...         t = travel_time(sign * phi, speed, order=2)
+    ...         np.testing.assert_allclose(t, np.abs(expected))
+
+    With uneven grid spacing this could give a distance of the wrong sign.
+
+    >>> phi = np.array([[-1.2, 1.7], [-2., 0.], [.9, .6]])
+    >>> for sign in (1, -1):
+    ...     d = distance(sign * phi, dx=[1.1, 5.6], order=2)
+    ...     bool((np.sign(d) == np.sign(sign * phi)).all())
+    True
+    True
+
+    If the second point is on the other side, second order is still used.
+
+    >>> phi = np.arange(-2., 4.)
+    >>> np.testing.assert_allclose(distance(phi, order=2), phi)
+    >>> np.testing.assert_allclose(travel_time(phi, np.ones(6), order=2), abs(phi))
+
     """
 
 def test(verbose=None):

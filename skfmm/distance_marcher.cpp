@@ -63,8 +63,12 @@ double distanceMarcher::updatePointOrderTwo(int i)
           int naddr2 = _getN(i,dim,j*2,Mask);
           if (naddr2!=-1 &&
               flag_[naddr2]==Frozen &&
-              ((distance_[naddr2]<=value1 && value1 >=0) ||
-               (distance_[naddr2]>=value1 && value1 <=0)))
+              ((distance_[naddr2]<=value1 && value1 > 0) ||
+               (distance_[naddr2]>=value1 && value1 < 0) ||
+               // value1 is on the front, so its sign does not say which
+               // side this point is on. The second point is only upwind
+               // if it is on the other side of the front.
+               (value1 == 0 && oppositeSigns(distance_[naddr2], phi_[i]))))
           {
             value2=distance_[naddr2];
           }
