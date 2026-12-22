@@ -67,6 +67,12 @@ protected:
   virtual void     cleanUp() { }
   virtual void     finalizePoint(int i, double phi_i) { }
 
+  // Multiplying two small values can underflow to zero and hide a crossing.
+  static bool oppositeSigns(double a, double b)
+  {
+    return (a < 0 && b > 0) || (a > 0 && b < 0);
+  }
+
   int              _getN(int current, int dim, int dir, int flag)
   {
     // for a given point find the neighbor in the given dimension and

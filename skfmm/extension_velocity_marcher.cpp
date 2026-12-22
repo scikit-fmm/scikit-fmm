@@ -37,7 +37,7 @@ void extensionVelocityMarcher::initializeFrozen()
       for (int j=-1; j<2; j+=2) // each direction
       {
         int naddr = _getN(i,dim,j,Mask);
-        if (naddr!=-1 && phi_[i] * phi_[naddr]<0)
+        if (naddr!=-1 && oppositeSigns(phi_[i], phi_[naddr]))
         {
           // this cell and neighbor span the zero level set.
           borders=true;
