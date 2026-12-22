@@ -56,8 +56,10 @@ double travelTimeMarcher::updatePointOrderTwo(int i, std::set<int>avoid_dim)
           int naddr2 = _getN(i,dim,j*2,Mask);
           if (naddr2!=-1 &&
               flag_[naddr2]==Frozen &&
-              ((distance_[naddr2]<=value1 && value1 >=0) ||
-               (distance_[naddr2]>=value1 && value1 <=0)))
+              // travel times are never negative. If value1 is on the front,
+              // the second point is only upwind if it is on the other side.
+              ((distance_[naddr2]<=value1 && value1 > 0) ||
+               (value1 == 0 && oppositeSigns(phi_[naddr2], phi_[i]))))
           {
             value2=distance_[naddr2];
             if (oppositeSigns(phi_[naddr2], phi_[naddr]) ||
