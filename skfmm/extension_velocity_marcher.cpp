@@ -116,9 +116,11 @@ void extensionVelocityMarcher::finalizePoint(int i, double phi_i)
         //determine which direction, in this dimension, is nearest to
         //the front. Calculate the distance to front in this direction
         double d = distance_[i] - distance_[naddr];
-        // The nearest frozen neighbor has the largest absolute difference,
-        // regardless of which side of the front this point lies on.
-        if (fabs(ldistance[dim]) < fabs(d))
+        // The neighbor nearest the front has the largest difference, once
+        // the sign of phi is accounted for. Do not compare absolute values:
+        // an initially frozen neighbor can be farther away than this point.
+        const double sign = phi_[i] < 0 ? -1.0 : 1.0;
+        if (ldistance[dim]==0 || sign*ldistance[dim] < sign*d)
         {
           // this condition avoids a rare div by zero case where d = 0
           if (fabs(d) > std::numeric_limits<double>::epsilon())

@@ -177,6 +177,32 @@ def testing():
     ...         d, ext = extension_velocities(sign * phi, speed, order=order)
     ...         np.testing.assert_allclose(ext, expected)
 
+    A frozen neighbor can be farther from the front than the point being
+    updated, and must not be chosen over a nearer one. Here the middle
+    point of the first row is between points at distances 0.4 and 3.6, and
+    is itself about 1.3 from the front, so it takes the velocity on its left.
+
+    >>> phi = np.array([[.1, 1., .9], [-.9, 0., -.1]])
+    >>> speed = np.array([[0., 0., 1.], [0., 0., 1.]])
+    >>> for order in (1, 2):
+    ...     for sign in (1, -1):
+    ...         d, ext = extension_velocities(sign * phi, speed, dx=[4., 1.],
+    ...                                       order=order)
+    ...         np.testing.assert_allclose(ext, speed, atol=1e-12)
+
+    In 3D this happens with equal grid spacing too. The point [1, 0, 0] is
+    about 0.69 from the front, between points at distances 0.5 and 0.95.
+
+    >>> phi = np.array([[[.5, 1.], [-.5, 1.]],
+    ...                 [[1., 0.], [0., 1.]],
+    ...                 [[.95, 1.], [-.05, 1.]]])
+    >>> speed = np.zeros_like(phi)
+    >>> speed[2] = 1
+    >>> for order in (1, 2):
+    ...     for sign in (1, -1):
+    ...         d, ext = extension_velocities(sign * phi, speed, order=order)
+    ...         np.testing.assert_allclose(ext[1, 0, 0], 0, atol=1e-12)
+
     >>> tmp = 1 / np.sqrt(2)
     >>> phi = np.array([[-1., 1.], [1., 1.]])
     >>> phi, ext =  extension_velocities(phi,
