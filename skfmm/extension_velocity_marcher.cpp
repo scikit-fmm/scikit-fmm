@@ -100,6 +100,8 @@ void extensionVelocityMarcher::finalizePoint(int i, double phi_i)
 
   double ldistance[MaximumDimension];
   double lspeed[MaximumDimension];
+  const double sign = phi_[i] < 0 ? -1.0 : 1.0;
+  bool nearer = false; // is any chosen neighbor nearer the front?
 
   double numerator = 0.0;
   double denominator = 0.0;
@@ -119,7 +121,6 @@ void extensionVelocityMarcher::finalizePoint(int i, double phi_i)
         // The neighbor nearest the front has the largest difference, once
         // the sign of phi is accounted for. Do not compare absolute values:
         // an initially frozen neighbor can be farther away than this point.
-        const double sign = phi_[i] < 0 ? -1.0 : 1.0;
         if (ldistance[dim]==0 || sign*ldistance[dim] < sign*d)
         {
           // this condition avoids a rare div by zero case where d = 0
@@ -131,10 +132,14 @@ void extensionVelocityMarcher::finalizePoint(int i, double phi_i)
         }
       }
     } // for each direction
+    if (sign*ldistance[dim] > 0) nearer = true;
   } // for each dimension
 
   for (int dim=0; dim<dim_; dim++)
   {
+    // Velocities extend away from the front, so ignore neighbors farther
+    // from it than this point, unless there is nothing else to use.
+    if (nearer && sign*ldistance[dim] < 0) continue;
     numerator += fabs(ldistance[dim])*lspeed[dim]*idx2_[dim];
     denominator += fabs(ldistance[dim])*idx2_[dim];
   }
