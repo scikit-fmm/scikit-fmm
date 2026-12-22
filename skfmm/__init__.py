@@ -203,6 +203,27 @@ def testing():
     ...         d, ext = extension_velocities(sign * phi, speed, order=order)
     ...         np.testing.assert_allclose(ext[1, 0, 0], 0, atol=1e-12)
 
+    If the only frozen neighbor in a dimension is farther from the front
+    than the point being updated, that dimension does not contribute. The
+    first point is next to a zero in every dimension but the first.
+
+    >>> phi = np.array([[1., 0.], [.9, 1.], [-.1, 1.]])
+    >>> speed = np.array([[0., 0.], [1., 1.], [1., 1.]])
+    >>> for order in (1, 2):
+    ...     for sign in (1, -1):
+    ...         d, ext = extension_velocities(sign * phi, speed, dx=[4., 1.],
+    ...                                       order=order)
+    ...         np.testing.assert_allclose(ext[0, 0], 0, atol=1e-12)
+
+    >>> phi = np.array([[[1., 0.], [0., 1.]],
+    ...                 [[.95, 1.], [-.05, 1.]]])
+    >>> speed = np.zeros_like(phi)
+    >>> speed[1] = 1
+    >>> for order in (1, 2):
+    ...     for sign in (1, -1):
+    ...         d, ext = extension_velocities(sign * phi, speed, order=order)
+    ...         np.testing.assert_allclose(ext[0, 0, 0], 0, atol=1e-12)
+
     >>> tmp = 1 / np.sqrt(2)
     >>> phi = np.array([[-1., 1.], [1., 1.]])
     >>> phi, ext =  extension_velocities(phi,
