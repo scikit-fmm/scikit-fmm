@@ -28,10 +28,12 @@ public:
 
 protected:
   virtual void             initializeFrozen();
+  virtual double           updatePointOrderOne(int i);
   virtual double           updatePointOrderTwo(int i);
   virtual double           updatePointOrderTwo(int i, std::set<int> avoid_dim);
   virtual double           solveQuadratic(int i, const double &a,
                                           const double &b, double &c);
 private:
   double *speed_;
+  std::vector<std::pair<double, int> > upwind_;
 };

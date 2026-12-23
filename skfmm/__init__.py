@@ -441,6 +441,14 @@ def testing():
     ...            [ 1.5,         1.5,         2.04532893,  2.75243571]]
     >>> np.testing.assert_allclose(o1, np.abs(dw_o1))
 
+    A first-order update only uses the neighbors with a smaller time. The
+    neighbors of the upper right point have times 50 and 1.5.
+
+    >>> phi = [[-1, 1, 1], [-1, 1, 1]]
+    >>> for slow in (0.01, 0.5/2.7):
+    ...     t = travel_time(phi, [[0.01, slow, 1], [1, 1, 1]], order=1)
+    ...     np.testing.assert_allclose(t[0, 2], 2.5)
+
     >>> phi = np.array(((-1, -1, 1, 1),
     ...                (-1, -1, 1, 1),
     ...                (1, 1, 1, 1),
