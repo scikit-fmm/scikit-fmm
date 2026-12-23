@@ -20,6 +20,44 @@ void travelTimeMarcher::initializeFrozen()
   }
 }
 
+// first order point update
+double travelTimeMarcher::updatePointOrderOne(int i)
+{
+  upwind_.clear(); // (time, dimension), a member to avoid an allocation per call
+  for (int dim=0; dim<dim_; dim++)
+  {
+    double value = maxDouble;
+    for (int j=-1; j<2; j+=2) // each direction
+    {
+      int naddr = _getN(i,dim,j,Mask);
+      if (naddr!=-1 && flag_[naddr]==Frozen)
+        value = std::min(value, distance_[naddr]);
+    }
+    if (value<maxDouble) upwind_.push_back(std::make_pair(value, dim));
+  }
+  // empty only if every frozen neighbor is NaN
+  if (upwind_.empty()) return std::numeric_limits<double>::quiet_NaN();
+  std::sort(upwind_.begin(), upwind_.end());
+
+  // Add neighbors by increasing time while they are upwind of the solution.
+  // Solve relative to the smallest time, so that large times do not cancel.
+  double a=0, b=0, c=0, v0=0;
+  double root = std::numeric_limits<double>::infinity();
+  for (size_t k=0; k<upwind_.size(); k++)
+  {
+    if (k==0) v0 = upwind_[k].first;
+    double value = upwind_[k].first - v0;
+    if (root<=value) break;
+    int dim = upwind_[k].second;
+    a+=idx2_[dim];
+    b-=idx2_[dim]*2*value;
+    c+=idx2_[dim]*pow(value,2);
+    double rhs = c; // solveQuadratic modifies its last argument
+    root = solveQuadratic(i,a,b,rhs);
+  }
+  return v0 + root;
+}
+
 double travelTimeMarcher::updatePointOrderTwo(int i)
 {
     double res = updatePointOrderTwo(i, std::set<int>());
