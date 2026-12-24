@@ -99,7 +99,7 @@ static PyObject *distance_method(PyObject *self, PyObject *args)
   }
 
   phi = (PyArrayObject *)PyArray_FROMANY(pphi, NPY_DOUBLE, 1,
-                                         10, NPY_IN_ARRAY);
+                                         MaximumDimension, NPY_IN_ARRAY);
   if (!phi)
   {
     PyErr_SetString(PyExc_ValueError,
@@ -117,7 +117,7 @@ static PyObject *distance_method(PyObject *self, PyObject *args)
   }
 
   flag = (PyArrayObject *)PyArray_FROMANY(pflag, NPY_LONGLONG, 1,
-                                          10, NPY_IN_ARRAY);
+                                          MaximumDimension, NPY_IN_ARRAY);
   if (!flag)
   {
     PyErr_SetString(PyExc_ValueError,
@@ -131,7 +131,7 @@ static PyObject *distance_method(PyObject *self, PyObject *args)
   {
     {
       speed = (PyArrayObject *)PyArray_FROMANY(pspeed, NPY_DOUBLE, 1,
-                                               10, NPY_IN_ARRAY);
+                                               MaximumDimension, NPY_IN_ARRAY);
       if (!speed)
       {
         PyErr_SetString(PyExc_ValueError,
@@ -209,7 +209,7 @@ static PyObject *distance_method(PyObject *self, PyObject *args)
     if (! f_ext) return NULL;
 
     ext_mask = (PyArrayObject *)PyArray_FROMANY(pext_mask, NPY_LONGLONG, 1,
-                                                10, NPY_IN_ARRAY);
+                                                MaximumDimension, NPY_IN_ARRAY);
     if (! ext_mask)
       {
         PyErr_SetString(PyExc_ValueError,
