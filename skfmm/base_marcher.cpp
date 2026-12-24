@@ -216,6 +216,9 @@ void baseMarcher::solve()
   // equal to maxDouble and add the mask back
   for (int i=0; i<size_; i++)
   {
+    // initial frozen points can also lie outside the narrow band
+    if (flag_[i] == Frozen && narrow_ != 0 && fabs(distance_[i]) > narrow_)
+      flag_[i] = Mask;
     if (flag_[i] != Frozen) distance_[i] = maxDouble;
   }
   error_ = 0;

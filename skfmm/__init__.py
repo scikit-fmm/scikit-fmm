@@ -844,6 +844,12 @@ def testing():
     >>> d3 = distance(np.ma.masked_array(phi, mask), dx, narrow=bandwidth)
     >>> assert (d3.mask[mask]==True).all()
     >>> assert d3.mask.sum() > mask.sum()
+    >>> # points next to the front are masked too when outside the band
+    >>> phi, speed = [-1., 3., 3.], [1., 1., 1.]
+    >>> for r in (distance(phi, narrow=0.5),
+    ...           travel_time(phi, speed, narrow=0.5),
+    ...           *extension_velocities(phi, speed, narrow=0.5)):
+    ...     assert (np.ma.getmaskarray(r) == [False, True, True]).all()
 
     Testing periodic argument
 
