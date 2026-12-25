@@ -99,6 +99,17 @@ def testing():
     ...             np.testing.assert_allclose(d, expected)
     ...             np.testing.assert_allclose(extended, speed)
 
+    All three solvers accept up to 12 dimensions.
+
+    >>> for ndim in (11, 12):
+    ...     phi = np.array([-1., 1.]).reshape((1,) * (ndim - 1) + (2,))
+    ...     speed = np.ones_like(phi)
+    ...     np.testing.assert_allclose(distance(phi), phi / 2)
+    ...     np.testing.assert_allclose(travel_time(phi, speed), abs(phi / 2))
+    ...     d, f = extension_velocities(phi, speed)
+    ...     np.testing.assert_allclose(d, phi / 2)
+    ...     np.testing.assert_allclose(f, speed)
+
     **Bug Fix**
 
     Test case for a bug in the upwind finite difference scheme for
